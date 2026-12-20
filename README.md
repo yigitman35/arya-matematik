@@ -59,8 +59,9 @@ npm install      # ilk sefer
 npm run build    # index.html'de yeni Tailwind sınıfı kullandıktan sonra styles.css'i yeniden üretir
 ```
 
-Uygulama dosyalarını değiştirdikten sonra `sw.js` içindeki `CACHE_VERSION` değerini artırın
-(örn. `arya-math-v2`); kurulu uygulamalar bir sonraki açılışta yeni sürümü alır.
+Uygulama dosyalarını değiştirdikten sonra `sw.js` içindeki `CACHE_VERSION` değerini (örn. `arya-math-v8`)
+ve `index.html` ile `sw.js` içindeki `styles.css?v=` numarasını birlikte artırın; kurulu uygulamalar bir
+sonraki açılışta yeni sürümü alır ve eski stil dosyası kullanılmaz.
 
 | Dosya | Ne işe yarar |
 |---|---|

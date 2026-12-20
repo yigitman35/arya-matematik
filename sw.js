@@ -1,11 +1,12 @@
 /* Arya'nın Matematik Macerası: çevrimdışı çalışma için service worker.
-   Uygulama dosyalarını değiştirince CACHE_VERSION'ı artırın; açık sayfalar
-   bir sonraki açılışta yeni sürümü alır. */
-const CACHE_VERSION = 'arya-math-v6';
+   Uygulama dosyalarını değiştirince CACHE_VERSION'ı ve index.html'deki
+   styles.css?v= numarasını birlikte artırın; açık sayfalar bir sonraki
+   açılışta yeni sürümü alır. */
+const CACHE_VERSION = 'arya-math-v7';
 const APP_FILES = [
     './',
     'index.html',
-    'styles.css',
+    'styles.css?v=7',
     'manifest.webmanifest',
     'fonts/quicksand-latin-wght-normal.woff2',
     'fonts/quicksand-latin-ext-wght-normal.woff2',
@@ -18,7 +19,8 @@ const APP_FILES = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_VERSION)
-            .then((cache) => cache.addAll(APP_FILES))
+            // cache: 'reload' → tarayıcının HTTP önbelleğindeki eski kopyayı değil, sunucudaki güncel dosyayı al
+            .then((cache) => cache.addAll(APP_FILES.map((url) => new Request(url, { cache: 'reload' }))))
             .then(() => self.skipWaiting())
     );
 });
