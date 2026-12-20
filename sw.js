@@ -1,7 +1,7 @@
 /* Arya'nın Matematik Macerası: çevrimdışı çalışma için service worker.
    Uygulama dosyalarını değiştirince CACHE_VERSION'ı artırın; açık sayfalar
    bir sonraki açılışta yeni sürümü alır. */
-const CACHE_VERSION = 'arya-math-v5';
+const CACHE_VERSION = 'arya-math-v6';
 const APP_FILES = [
     './',
     'index.html',

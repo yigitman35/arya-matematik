@@ -6,6 +6,19 @@
 
 **Birden fazla çocuk:** Aynı cihazda her çocuğun ayrı profili olur (seviye, rozetler, yıldızlar, rapor ayrı). Açılışta "Kim oynuyor?" ekranı çıkar; karşılama ekranındaki **👥 Oyuncu değiştir** ile geçilir. Profil ekleme/silme: Ebeveyn Paneli → **👥 Profiller**. Ebeveyn panelindeki rapor, o an açık olan profile aittir.
 
+## Müfredat kapsamı (MEB 3. sınıf, Türkiye Yüzyılı Maarif Modeli)
+
+| Tema | Uygulamadaki karşılığı |
+|---|---|
+| Sayılar ve Nicelikler (1) | Basamak Değeri (yazıyla okuma dahil), Karşılaştırma ve sıralama, Yuvarlama, Örüntüler (sayı ve şekil), Tek mi Çift mi (toplam kuralı dahil), Tahmin Et (nesne sayısı), Romen Rakamları |
+| Sayılar ve Nicelikler (2) | Kesirler, Saat Okuma, Ölçü Birimleri (cm-m-km, g-kg-ton, saniye-dakika-saat-gün-hafta-ay-yıl, litre), Paralarımız, Tahmin Et (süre) |
+| İşlemlerden Cebirsel Düşünmeye | Dört işlem, Okul Defteri (eldeli toplama, üç sayıyla toplama, onluk bozma, alt alta çarpma, adım adım bölme), Çarpım Tablosu, Kalanlı Bölme, 10 ve 100 ile Kısa Yol, Tahmin, Eksik Sayı ve eşitlik, Problemler (tek/iki adımlı, problem-işlem eşleştirme), Sayı Makinesi |
+| Nesnelerin Geometrisi (1) | Şekiller, Cisimler, Çevre |
+| Nesnelerin Geometrisi (2) | Simetri (simetri doğruları, kareli zeminde simetrik şekli tamamlama) |
+| Veriye Dayalı Araştırma | Veri ve Grafik (sıklık tablosu, çetele, nokta grafiği, şekil grafiği) |
+
+Ekranda yapılamayan kısımlar (cetvelle çizim, gerçek sıvı ölçme, kendi problemini yazma, veri toplama projesi) sınıf içi etkinliklerle tamamlanmalıdır.
+
 ## Bilgisayarda açmak
 
 `index.html` dosyasına çift tıklayın. Stiller ve yazı tipi klasörün içinde olduğu için internet gerekmez.
