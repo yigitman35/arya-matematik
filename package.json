@@ -1,0 +1,15 @@
+{
+  "name": "arya-matematik",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arya'nın Matematik Macerası: 3. sınıf matematik uygulaması",
+  "scripts": {
+    "build": "npm run fonts && tailwindcss -i ./src/input.css -o ./styles.css --minify",
+    "fonts": "mkdir -p fonts && cp node_modules/@fontsource-variable/quicksand/files/quicksand-latin-wght-normal.woff2 node_modules/@fontsource-variable/quicksand/files/quicksand-latin-ext-wght-normal.woff2 fonts/",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "@fontsource-variable/quicksand": "5.3.1",
+    "tailwindcss": "3.4.19"
+  }
+}
