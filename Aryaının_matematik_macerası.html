@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arya'nın Matematik Macerası</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand (Çocuk dostu, yuvarlak ve Türkçe karakter destekli) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        aryaPink: '#FF6B9E',
+                        aryaPurple: '#8B5CF6',
+                        aryaBlue: '#38BDF8',
+                        aryaGreen: '#34D399',
+                        aryaYellow: '#FBBF24',
+                        aryaOrange: '#FB923C',
+                        aryaBg: '#FDF4FF',
+                    },
+                    animation: {
+                        'bounce-short': 'bounceShort 0.5s ease-in-out',
+                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'float': 'float 3s ease-in-out infinite',
+                        'shake': 'shake 0.4s ease-in-out',
+                    },
+                    keyframes: {
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '20%, 60%': { transform: 'translateX(-8px)' },
+                            '40%, 80%': { transform: 'translateX(8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #FFF1F2 0%, #F3E8FF 50%, #E0F2FE 100%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 3D Oyun Butonu Efekti */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.12);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+        }
+        
+        /* Yumuşak Cam Kart Efekti */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 15px 35px -5px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Konfeti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f3e8ff;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c084fc;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Konfeti Efekti İçin Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Üst Bilgi Çubuğu (Header) -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+        <!-- Ana Sayfaya Dön / Logo -->
+        <button id="homeBtn" onclick="goHome()" class="flex items-center gap-2 bg-white/90 hover:bg-white px-3 py-2 rounded-2xl shadow-sm border-2 border-purple-100 transition active:scale-95">
+            <span class="text-2xl">🦄</span>
+            <span class="font-bold text-purple-600 hidden sm:inline text-lg">Arya'nın Macerası</span>
+        </button>
+
+        <!-- Skor, Yıldız ve Seri (Combo) Göstergeleri -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Yıldız -->
+            <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Toplam Yıldız">
+                <span class="text-xl animate-pulse">⭐</span>
+                <span id="headerStars" class="font-bold text-amber-700 text-lg">0</span>
+            </div>
+            <!-- Puan -->
+            <div class="flex items-center gap-1.5 bg-purple-100 border-2 border-purple-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Toplam Puan">
+                <span class="text-xl">🏆</span>
+                <span id="headerScore" class="font-bold text-purple-700 text-lg">0</span>
+            </div>
+            <!-- Rozetler Butonu -->
+            <button onclick="openBadgesModal()" class="flex items-center gap-1 bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 px-3 py-1.5 rounded-2xl shadow-sm transition active:scale-95" title="Rozet Köşesi">
+                <span class="text-xl">🎖️</span>
+                <span class="font-bold text-pink-700 text-sm hidden md:inline">Rozetler</span>
+            </button>
+            <!-- Ses Aç / Kapat -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 p-2 rounded-2xl shadow-sm transition active:scale-95 text-xl" title="Ses Aç/Kapat">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana Uygulama Kapsayıcısı -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-4 pb-12">
+
+        <!-- ================= 1. KARŞILAMA EKRANI ================= -->
+        <section id="welcomeScreen" class="animate-pop space-y-6">
+            
+            <!-- Hoşgeldin Banner -->
+            <div class="glass-card rounded-[2rem] p-6 sm:p-8 text-center relative overflow-hidden">
+                <div class="absolute -top-6 -left-6 text-7xl opacity-20 rotate-12 pointer-events-none">➕</div>
+                <div class="absolute -bottom-4 -right-4 text-7xl opacity-20 -rotate-12 pointer-events-none">✖️</div>
+                
+                <div class="inline-block animate-float mb-2 text-6xl sm:text-7xl">🌟</div>
+                <h1 class="text-3xl sm:text-5xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 bg-clip-text text-transparent mb-2">
+                    Merhaba Arya!
+                </h1>
+                <p class="text-slate-600 text-base sm:text-lg font-medium max-w-xl mx-auto">
+                    Matematik macerasına hazır mısın? Bugün hangi süper gücünü geliştirmek istersin?
+                </p>
+            </div>
+
+            <!-- Zorluk Seviyesi & Mod Ayarları -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Zorluk Seçimi -->
+                <div class="glass-card rounded-3xl p-5">
+                    <h2 class="text-lg font-bold text-purple-700 mb-3 flex items-center gap-2">
+                        <span>🎯</span> Zorluk Seviyesi (3. Sınıf)
+                    </h2>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="selectDifficulty('easy')" id="diff-easy" class="diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition">
+                            🌱 Kolay
+                        </button>
+                        <button onclick="selectDifficulty('medium')" id="diff-medium" class="diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition">
+                            🚀 Orta
+                        </button>
+                        <button onclick="selectDifficulty('hard')" id="diff-hard" class="diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition">
+                            🔥 Zor
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Oyun Stili Seçimi (Canlı / Sınırsız Pratik) -->
+                <div class="glass-card rounded-3xl p-5">
+                    <h2 class="text-lg font-bold text-purple-700 mb-3 flex items-center gap-2">
+                        <span>💖</span> Oyun Tarzı
+                    </h2>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selectPlayStyle('hearts')" id="style-hearts" class="style-btn btn-3d py-3 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition">
+                            ❤️ 3 Canlı Oyun
+                        </button>
+                        <button onclick="selectPlayStyle('practice')" id="style-practice" class="style-btn btn-3d py-3 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition">
+                            ♾️ Rahat Pratik
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İşlem (Oyun Modu) Seçimi -->
+            <div class="space-y-3">
+                <h2 class="text-xl font-bold text-purple-800 px-2 flex items-center gap-2">
+                    <span>🎮</span> Bir Macera Seç:
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <!-- Toplama -->
+                    <button onclick="startGame('add')" class="btn-3d bg-gradient-to-br from-emerald-400 to-green-500 text-white rounded-3xl p-5 flex flex-col items-center justify-center gap-2 border-b-4 border-emerald-600 hover:brightness-105">
+                        <span class="text-4xl sm:text-5xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center">➕</span>
+                        <span class="text-xl font-bold">Toplama</span>
+                        <span class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Sayıları Birleştir</span>
+                    </button>
+
+                    <!-- Çıkarma -->
+                    <button onclick="startGame('sub')" class="btn-3d bg-gradient-to-br from-sky-400 to-blue-500 text-white rounded-3xl p-5 flex flex-col items-center justify-center gap-2 border-b-4 border-blue-600 hover:brightness-105">
+                        <span class="text-4xl sm:text-5xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center">➖</span>
+                        <span class="text-xl font-bold">Çıkarma</span>
+                        <span class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Farkı Bul</span>
+                    </button>
+
+                    <!-- Çarpma -->
+                    <button onclick="startGame('mul')" class="btn-3d bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-3xl p-5 flex flex-col items-center justify-center gap-2 border-b-4 border-orange-600 hover:brightness-105">
+                        <span class="text-4xl sm:text-5xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center">✖️</span>
+                        <span class="text-xl font-bold">Çarpma</span>
+                        <span class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Grupla & Katla</span>
+                    </button>
+
+                    <!-- Bölme -->
+                    <button onclick="startGame('div')" class="btn-3d bg-gradient-to-br from-rose-400 to-pink-500 text-white rounded-3xl p-5 flex flex-col items-center justify-center gap-2 border-b-4 border-pink-600 hover:brightness-105">
+                        <span class="text-4xl sm:text-5xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center">➗</span>
+                        <span class="text-xl font-bold">Bölme</span>
+                        <span class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Eşit Paylaştır</span>
+                    </button>
+
+                    <!-- Karışık Macera -->
+                    <button onclick="startGame('mix')" class="btn-3d col-span-2 sm:col-span-2 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 text-white rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-center gap-3 border-b-4 border-purple-700 hover:brightness-105">
+                        <span class="text-5xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center animate-bounce-short">🌈</span>
+                        <div class="text-center sm:text-left">
+                            <span class="text-2xl font-bold block">Karışık Macera</span>
+                            <span class="text-sm font-semibold text-purple-100">Tüm 4 işlem bir arada! En çok yıldız burada ⭐</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. OYUN / SORU EKRANI ================= -->
+        <section id="gameScreen" class="hidden space-y-4 animate-pop">
+            
+            <!-- Oyun Üst Durum Çubuğu -->
+            <div class="glass-card rounded-3xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span id="currentModeBadge" class="px-3 py-1 rounded-xl font-bold text-white bg-purple-500 text-sm sm:text-base">Karışık</span>
+                    <span id="currentDiffBadge" class="px-3 py-1 rounded-xl font-bold text-purple-700 bg-purple-100 text-sm">Kolay</span>
+                </div>
+
+                <!-- Canlar / Pratik Modu -->
+                <div id="heartsContainer" class="flex items-center gap-1 text-2xl">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <!-- Seri (Combo) Göstergesi -->
+                <div id="streakContainer" class="flex items-center gap-1.5 bg-orange-100 border-2 border-orange-300 px-3 py-1 rounded-2xl font-bold text-orange-600 text-sm sm:text-base">
+                    <span>🔥</span>
+                    <span>Seri: <span id="streakCount">0</span></span>
+                </div>
+            </div>
+
+            <!-- Soru Kartı -->
+            <div id="questionCard" class="glass-card rounded-[2rem] p-6 sm:p-8 text-center relative overflow-hidden">
+                
+                <!-- İlerleme / Soru Sayacı & Cevap Modu Değiştirici -->
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
+                        Soru #<span id="questionNumber">1</span>
+                    </span>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleInputMode()" id="inputModeBtn" class="text-xs sm:text-sm font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-3 py-1.5 rounded-full transition">
+                            ⌨️ Tuş Takımına Geç
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Matematiksel İşlem Gösterimi -->
+                <div class="my-6 sm:my-8 flex items-center justify-center flex-wrap gap-3 sm:gap-5">
+                    <span id="numA" class="text-5xl sm:text-7xl font-bold text-purple-700 bg-purple-50 px-5 py-3 rounded-3xl border-2 border-purple-200 min-w-[90px]">12</span>
+                    <span id="opSymbol" class="text-4xl sm:text-6xl font-bold text-pink-500">➕</span>
+                    <span id="numB" class="text-5xl sm:text-7xl font-bold text-sky-600 bg-sky-50 px-5 py-3 rounded-3xl border-2 border-sky-200 min-w-[90px]">8</span>
+                    <span class="text-4xl sm:text-6xl font-bold text-slate-400">=</span>
+                    <span id="questionMark" class="text-5xl sm:text-7xl font-bold text-amber-500 bg-amber-50 px-5 py-3 rounded-3xl border-2 border-dashed border-amber-300 min-w-[90px]">?</span>
+                </div>
+
+                <!-- İpucu / Yardım Butonu -->
+                <div class="mb-6">
+                    <button onclick="toggleHint()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center gap-2">
+                        <span class="text-xl">💡</span> İpucu / Yardım İste
+                    </button>
+                </div>
+
+                <!-- Görsel İpucu Kutusu -->
+                <div id="hintBox" class="hidden bg-amber-50/90 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 mb-6 text-left animate-pop">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="font-bold text-amber-800 flex items-center gap-1.5 text-base sm:text-lg">
+                            <span>🧩</span> Birlikte Düşünelim:
+                        </h3>
+                        <button onclick="toggleHint()" class="text-amber-600 hover:text-amber-800 font-bold text-sm">Kapat ✖</button>
+                    </div>
+                    <p id="hintText" class="text-slate-700 font-semibold text-sm sm:text-base mb-3"></p>
+                    <div id="hintVisual" class="flex flex-wrap gap-2 items-center justify-center bg-white/80 p-3 rounded-2xl border border-amber-100 min-h-[60px]">
+                        <!-- Görsel elmalar / gruplar buraya eklenecek -->
+                    </div>
+                </div>
+
+                <!-- Anında Geri Bildirim Alanı (Doğru/Yanlış) -->
+                <div id="feedbackBanner" class="hidden mb-6 p-4 rounded-2xl font-bold text-base sm:text-lg animate-pop">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <!-- CEVAP ALANI 1: 4 Büyük Renkli Çoktan Seçmeli Buton -->
+                <div id="optionsContainer" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-xl mx-auto">
+                    <!-- JS ile 4 şık buraya oluşturulacak -->
+                </div>
+
+                <!-- CEVAP ALANI 2: Dokunmatik Tuş Takımı (İsteğe bağlı) -->
+                <div id="keypadContainer" class="hidden max-w-xs mx-auto space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input id="manualInput" type="number" inputmode="numeric" placeholder="?" 
+                            class="w-full text-center text-3xl sm:text-4xl font-bold py-3 rounded-2xl border-4 border-purple-300 focus:border-pink-400 focus:outline-none bg-white text-purple-800"
+                            onkeydown="if(event.key === 'Enter') checkManualAnswer()">
+                        <button onclick="checkManualAnswer()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-4 rounded-2xl text-xl border-b-4 border-emerald-700">
+                            ✓
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="appendDigit('1')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">1</button>
+                        <button onclick="appendDigit('2')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">2</button>
+                        <button onclick="appendDigit('3')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">3</button>
+                        <button onclick="appendDigit('4')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">4</button>
+                        <button onclick="appendDigit('5')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">5</button>
+                        <button onclick="appendDigit('6')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">6</button>
+                        <button onclick="appendDigit('7')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">7</button>
+                        <button onclick="appendDigit('8')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">8</button>
+                        <button onclick="appendDigit('9')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">9</button>
+                        <button onclick="clearDigit()" class="btn-3d bg-rose-100 border-2 border-rose-200 rounded-xl py-3 text-lg font-bold text-rose-600">Sil</button>
+                        <button onclick="appendDigit('0')" class="btn-3d bg-white border-2 border-purple-200 rounded-xl py-3 text-2xl font-bold text-purple-700">0</button>
+                        <button onclick="checkManualAnswer()" class="btn-3d bg-emerald-400 border-2 border-emerald-500 rounded-xl py-3 text-lg font-bold text-white">Gönder</button>
+                    </div>
+                </div>
+
+                <!-- Sonraki Soru Butonu -->
+                <div id="nextBtnContainer" class="hidden mt-6">
+                    <button onclick="nextQuestion()" class="btn-3d bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-xl px-8 py-3.5 rounded-2xl border-b-4 border-purple-700 inline-flex items-center gap-2 animate-bounce-short">
+                        Sonraki Soru ➡️
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= 3. OYUN SONU (CAN BİTTİ) EKRANI ================= -->
+        <section id="gameOverScreen" class="hidden animate-pop">
+            <div class="glass-card rounded-[2rem] p-8 text-center max-w-lg mx-auto space-y-5">
+                <div class="text-7xl animate-bounce-short">🎈</div>
+                <h2 class="text-3xl font-bold text-purple-700">Harika Bir Denemeydi Arya!</h2>
+                <p class="text-slate-600 font-medium text-lg">
+                    Çok güzel çabaladın! Her seferinde daha da güçleniyorsun.
+                </p>
+
+                <div class="grid grid-cols-2 gap-3 py-2">
+                    <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+                        <span class="block text-sm font-bold text-purple-500">Bu Turdaki Puan</span>
+                        <span id="roundScore" class="text-3xl font-bold text-purple-700">0</span>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                        <span class="block text-sm font-bold text-amber-500">Doğru Cevap</span>
+                        <span id="roundCorrect" class="text-3xl font-bold text-amber-700">0</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="restartCurrentGame()" class="btn-3d bg-gradient-to-r from-emerald-400 to-green-500 text-white font-bold text-lg px-6 py-3.5 rounded-2xl border-b-4 border-emerald-600">
+                        🔄 Tekrar Oyna
+                    </button>
+                    <button onclick="goHome()" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-lg px-6 py-3.5 rounded-2xl border-2 border-purple-300">
+                        🏠 Ana Menüye Dön
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= ROZET / ÖDÜL KÖŞESİ MODALI ================= -->
+    <div id="badgesModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-card rounded-[2rem] p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto animate-pop relative">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold text-purple-700 flex items-center gap-2">
+                    <span>🎖️</span> Arya'nın Rozet Köşesi
+                </h2>
+                <button onclick="closeBadgesModal()" class="bg-slate-100 hover:bg-slate-200 w-10 h-10 rounded-full font-bold text-slate-600 transition">✖</button>
+            </div>
+            <p class="text-slate-600 text-sm sm:text-base mb-5">
+                Soruları doğru bildikçe ve puan topladıkça yeni süper rozetler açılır!
+            </p>
+            <div id="badgesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <!-- JS ile rozetler doldurulacak -->
+            </div>
+        </div>
+    </div>
+
+    <!-- YENİ ROZET KAZANILDI BİLDİRİMİ (TOAST) -->
+    <div id="badgeToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3.5 rounded-3xl shadow-2xl border-2 border-white z-50 flex items-center gap-3 animate-pop">
+        <span id="toastIcon" class="text-3xl">🏅</span>
+        <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-100">Yeni Rozet Açıldı!</div>
+            <div id="toastTitle" class="font-bold text-lg">Rozet Adı</div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT KODLARI -->
+    <script>
+        /* =========================================================
+           1. SES EFEKTLERİ (Web Audio API - Dış dosya gerektirmez)
+           ========================================================= */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0, volume = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.15, 0);       // C5
+            playTone(659.25, 'sine', 0.15, 0.1);     // E5
+            playTone(783.99, 'sine', 0.25, 0.2);     // G5
+        }
+
+        function playComboSound() {
+            playTone(523.25, 'triangle', 0.12, 0);
+            playTone(659.25, 'triangle', 0.12, 0.08);
+            playTone(783.99, 'triangle', 0.12, 0.16);
+            playTone(1046.5, 'triangle', 0.35, 0.24);
+        }
+
+        function playWrongSound() {
+            playTone(250, 'sawtooth', 0.18, 0, 0.08);
+            playTone(200, 'sawtooth', 0.25, 0.12, 0.08);
+        }
+
+        function playClickSound() {
+            playTone(440, 'sine', 0.06, 0, 0.08);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playClickSound();
+        }
+
+        /* =========================================================
+           2. OYUN DURUMU VE VERİ YÖNETİMİ (LocalStorage ile kayıtlı)
+           ========================================================= */
+        const BADGES_CONFIG = [
+            { id: 'first_star', icon: '🌱', title: 'İlk Adım', desc: 'İlk sorunu doğru bil!', condition: (s) => s.totalCorrect >= 1 },
+            { id: 'score_100', icon: '⭐', title: 'Parlayan Yıldız', desc: '100 puana ulaş!', condition: (s) => s.score >= 100 },
+            { id: 'add_champ', icon: '➕', title: 'Toplama Şampiyonu', desc: '5 toplama sorusu bil!', condition: (s) => s.correctByOp.add >= 5 },
+            { id: 'sub_hero', icon: '➖', title: 'Çıkarma Kahramanı', desc: '5 çıkarma sorusu bil!', condition: (s) => s.correctByOp.sub >= 5 },
+            { id: 'mul_master', icon: '✖️', title: 'Hızlı Çarpıcı', desc: '5 çarpma sorusu bil!', condition: (s) => s.correctByOp.mul >= 5 },
+            { id: 'div_wizard', icon: '➗', title: 'Bölme Sihirbazı', desc: '5 bölme sorusu bil!', condition: (s) => s.correctByOp.div >= 5 },
+            { id: 'streak_3', icon: '🔥', title: 'Üçlü Seri!', desc: 'Üst üste 3 doğru yap!', condition: (s) => s.maxStreak >= 3 },
+            { id: 'streak_5', icon: '🚀', title: 'Durdurulamaz Arya', desc: 'Üst üste 5 doğru yap!', condition: (s) => s.maxStreak >= 5 },
+            { id: 'score_500', icon: '👑', title: 'Matematik Kraliçesi', desc: '500 puana ulaş!', condition: (s) => s.score >= 500 },
+        ];
+
+        const DEFAULT_STATE = {
+            score: 0,
+            stars: 0,
+            totalCorrect: 0,
+            maxStreak: 0,
+            correctByOp: { add: 0, sub: 0, mul: 0, div: 0 },
+            unlockedBadges: []
+        };
+
+        let savedStats = loadStats();
+
+        function loadStats() {
+            try {
+                const raw = localStorage.getItem('arya_math_stats');
+                if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveStats() {
+            try {
+                localStorage.setItem('arya_math_stats', JSON.stringify(savedStats));
+            } catch (e) {}
+        }
+
+        // Oturum Değişkenleri
+        let currentDifficulty = 'easy'; // easy, medium, hard
+        let currentPlayStyle = 'hearts'; // hearts, practice
+        let currentMode = 'mix';        // add, sub, mul, div, mix
+        let inputMode = 'choice';       // choice, keypad
+
+        let hearts = 3;
+        let streak = 0;
+        let questionNumber = 0;
+        let roundScore = 0;
+        let roundCorrect = 0;
+        let currentQuestion = null;
+        let isAnswered = false;
+
+        const PRAISE_MESSAGES = [
+            "Harikasın Arya! 🌟",
+            "Süpersin, bravo! 🎉",
+            "Müthiş bir beyin! 🧠✨",
+            "Aferin sana, tam isabet! 🎯",
+            "Böyle devam et şampiyon! 🏆",
+            "Çok hızlısın Arya! 🚀"
+        ];
+
+        const ENCOURAGE_MESSAGES = [
+            "Çok yaklaştın, bir daha deneyelim! 💪",
+            "Sorun değil, öğrenirken hata yapmak çok normal! 🌈",
+            "Harika bir deneme! Doğru cevaba birlikte bakalım 👇",
+            "Bir sonraki soruda kesin başaracaksın Arya! 🌟"
+        ];
+
+        /* =========================================================
+           3. BAŞLATMA VE AYAR SEÇİMİ
+           ========================================================= */
+        window.onload = function() {
+            updateHeaderUI();
+            selectDifficulty('easy');
+            selectPlayStyle('hearts');
+        };
+
+        function updateHeaderUI() {
+            document.getElementById('headerStars').textContent = savedStats.stars;
+            document.getElementById('headerScore').textContent = savedStats.score;
+        }
+
+        function selectDifficulty(diff) {
+            playClickSound();
+            currentDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.className = 'diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-white text-slate-600 border-slate-200';
+            });
+            const activeBtn = document.getElementById(`diff-${diff}`);
+            if (diff === 'easy') activeBtn.className = 'diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-emerald-100 text-emerald-700 border-emerald-400';
+            if (diff === 'medium') activeBtn.className = 'diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-amber-100 text-amber-700 border-amber-400';
+            if (diff === 'hard') activeBtn.className = 'diff-btn btn-3d py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-rose-100 text-rose-700 border-rose-400';
+        }
+
+        function selectPlayStyle(style) {
+            playClickSound();
+            currentPlayStyle = style;
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.className = 'style-btn btn-3d py-3 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-white text-slate-600 border-slate-200';
+            });
+            const activeBtn = document.getElementById(`style-${style}`);
+            if (style === 'hearts') activeBtn.className = 'style-btn btn-3d py-3 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-pink-100 text-pink-700 border-pink-400';
+            if (style === 'practice') activeBtn.className = 'style-btn btn-3d py-3 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition bg-sky-100 text-sky-700 border-sky-400';
+        }
+
+        function goHome() {
+            playClickSound();
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+        }
+
+        function startGame(mode) {
+            playClickSound();
+            currentMode = mode;
+            hearts = 3;
+            streak = 0;
+            questionNumber = 0;
+            roundScore = 0;
+            roundCorrect = 0;
+
+            const modeLabels = { add: 'Toplama ➕', sub: 'Çıkarma ➖', mul: 'Çarpma ✖️', div: 'Bölme ➗', mix: 'Karışık Macera 🌈' };
+            const diffLabels = { easy: '🌱 Kolay', medium: '🚀 Orta', hard: '🔥 Zor' };
+            document.getElementById('currentModeBadge').textContent = modeLabels[mode];
+            document.getElementById('currentDiffBadge').textContent = diffLabels[currentDifficulty];
+
+            updateHeartsUI();
+            updateStreakUI();
+
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            nextQuestion();
+        }
+
+        function restartCurrentGame() {
+            startGame(currentMode);
+        }
+
+        function updateHeartsUI() {
+            const container = document.getElementById('heartsContainer');
+            if (currentPlayStyle === 'practice') {
+                container.innerHTML = '<span class="text-sm font-bold bg-sky-100 text-sky-700 px-3 py-1 rounded-xl border border-sky-200">♾️ Sınırsız Pratik</span>';
+                return;
+            }
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                html += i < hearts ? '<span>❤️</span>' : '<span class="opacity-30 grayscale">🤍</span>';
+            }
+            container.innerHTML = html;
+        }
+
+        function updateStreakUI() {
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        /* =========================================================
+           4. 3. SINIF MÜFREDATINA UYGUN SORU ÜRETİCİ
+           ========================================================= */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateQuestion() {
+            let op = currentMode;
+            if (op === 'mix') {
+                const ops = ['add', 'sub', 'mul', 'div'];
+                op = ops[randInt(0, ops.length - 1)];
+            }
+
+            let a, b, answer, symbol;
+
+            if (op === 'add') {
+                symbol = '➕';
+                if (currentDifficulty === 'easy') { a = randInt(5, 25); b = randInt(3, 15); }
+                else if (currentDifficulty === 'medium') { a = randInt(15, 65); b = randInt(12, 35); }
+                else { a = randInt(35, 140); b = randInt(25, 95); }
+                answer = a + b;
+            } 
+            else if (op === 'sub') {
+                symbol = '➖';
+                if (currentDifficulty === 'easy') { a = randInt(10, 30); b = randInt(2, a - 1); }
+                else if (currentDifficulty === 'medium') { a = randInt(25, 80); b = randInt(10, a - 5); }
+                else { a = randInt(60, 150); b = randInt(18, a - 10); }
+                answer = a - b;
+            } 
+            else if (op === 'mul') {
+                symbol = '✖️';
+                if (currentDifficulty === 'easy') { a = randInt(2, 5); b = randInt(2, 6); }
+                else if (currentDifficulty === 'medium') { a = randInt(3, 8); b = randInt(3, 9); }
+                else { a = randInt(4, 10); b = randInt(5, 10); }
+                answer = a * b;
+            } 
+            else if (op === 'div') {
+                symbol = '➗';
+                if (currentDifficulty === 'easy') { b = randInt(2, 5); answer = randInt(2, 6); }
+                else if (currentDifficulty === 'medium') { b = randInt(2, 8); answer = randInt(3, 9); }
+                else { b = randInt(3, 10); answer = randInt(4, 10); }
+                a = b * answer; // Her zaman tam bölünür
+            }
+
+            // 4 benzersiz şık üret
+            const optionsSet = new Set([answer]);
+            while (optionsSet.size < 4) {
+                const offset = randInt(1, Math.max(4, Math.floor(answer * 0.3)));
+                const candidate = Math.random() > 0.5 ? answer + offset : Math.max(0, answer - offset);
+                if (candidate !== answer) optionsSet.add(candidate);
+            }
+            const options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+
+            return { op, symbol, a, b, answer, options };
+        }
+
+        function nextQuestion() {
+            isAnswered = false;
+            questionNumber++;
+            currentQuestion = generateQuestion();
+
+            document.getElementById('questionNumber').textContent = questionNumber;
+            document.getElementById('numA').textContent = currentQuestion.a;
+            document.getElementById('opSymbol').textContent = currentQuestion.symbol;
+            document.getElementById('numB').textContent = currentQuestion.b;
+            document.getElementById('questionMark').textContent = '?';
+            document.getElementById('questionMark').className = 'text-5xl sm:text-7xl font-bold text-amber-500 bg-amber-50 px-5 py-3 rounded-3xl border-2 border-dashed border-amber-300 min-w-[90px]';
+
+            // İpucu ve Geri Bildirimi sıfırla
+            document.getElementById('hintBox').classList.add('hidden');
+            document.getElementById('feedbackBanner').classList.add('hidden');
+            document.getElementById('nextBtnContainer').classList.add('hidden');
+            document.getElementById('manualInput').value = '';
+
+            // Şık butonlarını oluştur
+            const btnColors = [
+                'from-pink-400 to-rose-500 border-rose-600',
+                'from-sky-400 to-blue-500 border-blue-600',
+                'from-amber-400 to-orange-500 border-orange-600',
+                'from-emerald-400 to-green-500 border-green-600'
+            ];
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn btn-3d bg-gradient-to-br ${btnColors[idx]} text-white text-3xl sm:text-4xl font-bold py-5 sm:py-6 rounded-3xl border-b-4 hover:brightness-105`;
+                btn.textContent = opt;
+                btn.dataset.val = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            if (inputMode === 'keypad') {
+                setTimeout(() => document.getElementById('manualInput').focus(), 100);
+            }
+        }
+
+        /* =========================================================
+           5. GÖRSEL İPUCU / YARDIM SİSTEMİ
+           ========================================================= */
+        function toggleHint() {
+            const box = document.getElementById('hintBox');
+            if (!box.classList.contains('hidden')) {
+                box.classList.add('hidden');
+                return;
+            }
+            playClickSound();
+            const { op, a, b, answer } = currentQuestion;
+            const textEl = document.getElementById('hintText');
+            const visualEl = document.getElementById('hintVisual');
+            visualEl.innerHTML = '';
+
+            if (op === 'add') {
+                textEl.innerHTML = `<strong>${a}</strong> elmanın üzerine <strong>${b}</strong> elma daha ekliyoruz!`;
+                if (a + b <= 30) {
+                    visualEl.innerHTML = `<div class="flex flex-wrap gap-1">${'🍎'.repeat(a)}</div><span class="text-2xl font-bold mx-1 text-purple-600">+</span><div class="flex flex-wrap gap-1">${'🍏'.repeat(b)}</div>`;
+                } else {
+                    const aTens = Math.floor(a / 10), aOnes = a % 10;
+                    const bTens = Math.floor(b / 10), bOnes = b % 10;
+                    textEl.innerHTML += `<br>Önce onlukları topla: <strong>${aTens*10} + ${bTens*10} = ${(aTens+bTens)*10}</strong><br>Sonra birlikleri topla: <strong>${aOnes} + ${bOnes} = ${aOnes+bOnes}</strong>`;
+                    visualEl.innerHTML = `<span class="text-lg font-bold text-purple-700">(${aTens*10} + ${bTens*10}) + (${aOnes} + ${bOnes}) = ?</span>`;
+                }
+            } 
+            else if (op === 'sub') {
+                textEl.innerHTML = `<strong>${a}</strong> tane yıldızdan <strong>${b}</strong> tanesini çıkarıyoruz (geri sayıyoruz).`;
+                if (a <= 25) {
+                    let stars = '';
+                    for (let i = 0; i < a; i++) {
+                        stars += i >= (a - b) ? '<span class="opacity-30 line-through">⭐</span>' : '<span>⭐</span>';
+                    }
+                    visualEl.innerHTML = `<div class="flex flex-wrap gap-1 text-xl">${stars}</div>`;
+                } else {
+                    const aTens = Math.floor(a / 10), bTens = Math.floor(b / 10);
+                    visualEl.innerHTML = `<span class="text-base font-bold text-sky-700">İpucu: <strong>${b}</strong>'den başlayıp <strong>${a}</strong>'ya kadar kaç sayı var?</span>`;
+                }
+            } 
+            else if (op === 'mul') {
+                textEl.innerHTML = `<strong>${a} × ${b}</strong> demek, <strong>${a} tane ${b}'li grup</strong> demektir! (Ritmik say: ${Array.from({length: a}, (_,i)=> (i+1)*b).slice(0,-1).join(', ')}... ? )`;
+                if (a <= 6 && b <= 6) {
+                    for (let i = 0; i < a; i++) {
+                        const group = document.createElement('div');
+                        group.className = 'bg-amber-100 border border-amber-300 rounded-xl px-2 py-1 text-base flex gap-0.5';
+                        group.textContent = '🍓'.repeat(b);
+                        visualEl.appendChild(group);
+                    }
+                } else {
+                    visualEl.innerHTML = `<span class="text-lg font-bold text-orange-600">${b} + `.repeat(a - 1) + `${b} = ?</span>`;
+                }
+            } 
+            else if (op === 'div') {
+                textEl.innerHTML = `<strong>${a}</strong> tane kurabiyeyi <strong>${b}</strong> tabağa eşit paylaşırsak, her tabağa kaç kurabiye düşer?<br><span class="text-purple-600">(Tersini düşün: <strong>${b}</strong> ile kaçı çarparsan <strong>${a}</strong> eder?)</span>`;
+                if (a <= 36) {
+                    for (let i = 0; i < Math.min(b, 6); i++) {
+                        const plate = document.createElement('div');
+                        plate.className = 'bg-pink-50 border-2 border-dashed border-pink-300 rounded-full w-12 h-12 flex items-center justify-center text-sm font-bold text-pink-600';
+                        plate.textContent = `🍪 ?`;
+                        visualEl.appendChild(plate);
+                    }
+                } else {
+                    visualEl.innerHTML = `<span class="text-lg font-bold text-pink-600">${b} × [ ? ] = ${a}</span>`;
+                }
+            }
+
+            box.classList.remove('hidden');
+        }
+
+        /* =========================================================
+           6. CEVAP KONTROLÜ VE TUŞ TAKIMI
+           ========================================================= */
+        function toggleInputMode() {
+            playClickSound();
+            inputMode = inputMode === 'choice' ? 'keypad' : 'choice';
+            const btn = document.getElementById('inputModeBtn');
+            if (inputMode === 'keypad') {
+                document.getElementById('optionsContainer').classList.add('hidden');
+                document.getElementById('keypadContainer').classList.remove('hidden');
+                btn.textContent = '🎨 Renkli Şıklara Geç';
+                document.getElementById('manualInput').focus();
+            } else {
+                document.getElementById('optionsContainer').classList.remove('hidden');
+                document.getElementById('keypadContainer').classList.add('hidden');
+                btn.textContent = '⌨️ Tuş Takımına Geç';
+            }
+        }
+
+        function appendDigit(d) {
+            playClickSound();
+            const inp = document.getElementById('manualInput');
+            if (inp.value.length < 4) inp.value += d;
+        }
+
+        function clearDigit() {
+            playClickSound();
+            const inp = document.getElementById('manualInput');
+            inp.value = inp.value.slice(0, -1);
+        }
+
+        function checkManualAnswer() {
+            const val = parseInt(document.getElementById('manualInput').value, 10);
+            if (isNaN(val)) return;
+            checkAnswer(val, null);
+        }
+
+        function checkAnswer(selectedVal, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const isCorrect = selectedVal === currentQuestion.answer;
+            const feedback = document.getElementById('feedbackBanner');
+            const qMark = document.getElementById('questionMark');
+            qMark.textContent = currentQuestion.answer;
+
+            // Tüm şık butonlarını pasif yap ve doğru olanı vurgula
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70');
+                if (parseInt(btn.dataset.val, 10) === currentQuestion.answer) {
+                    btn.classList.remove('opacity-70');
+                    btn.classList.add('ring-4', 'ring-emerald-300', 'scale-105');
+                }
+            });
+
+            if (isCorrect) {
+                streak++;
+                roundCorrect++;
+                savedStats.totalCorrect++;
+                savedStats.correctByOp[currentQuestion.op]++;
+                if (streak > savedStats.maxStreak) savedStats.maxStreak = streak;
+
+                // Puan ve Yıldız hesapla
+                let earnedPoints = currentDifficulty === 'easy' ? 10 : currentDifficulty === 'medium' ? 15 : 20;
+                let earnedStars = 1;
+                let comboMsg = '';
+
+                if (streak > 0 && streak % 3 === 0) {
+                    earnedPoints += 15;
+                    earnedStars += 1;
+                    comboMsg = `<br><span class="text-amber-600">🔥 ${streak}'lü Seri Bonusu! +1 Ekstra Yıldız!</span>`;
+                    playComboSound();
+                } else {
+                    playCorrectSound();
+                }
+
+                roundScore += earnedPoints;
+                savedStats.score += earnedPoints;
+                savedStats.stars += earnedStars;
+
+                qMark.className = 'text-5xl sm:text-7xl font-bold text-emerald-600 bg-emerald-50 px-5 py-3 rounded-3xl border-2 border-emerald-400 min-w-[90px] animate-bounce-short';
+
+                const praise = PRAISE_MESSAGES[randInt(0, PRAISE_MESSAGES.length - 1)];
+                feedback.className = 'mb-6 p-4 rounded-2xl font-bold text-base sm:text-lg bg-emerald-100 text-emerald-800 border-2 border-emerald-300 animate-pop';
+                feedback.innerHTML = `${praise} (+${earnedPoints} Puan, +${earnedStars} ⭐)${comboMsg}`;
+
+                fireConfetti();
+                saveStats();
+                updateHeaderUI();
+                updateStreakUI();
+                checkNewBadges();
+
+                document.getElementById('nextBtnContainer').classList.remove('hidden');
+            } else {
+                streak = 0;
+                playWrongSound();
+                updateStreakUI();
+
+                if (clickedBtn) {
+                    clickedBtn.classList.add('animate-shake', 'ring-4', 'ring-rose-400');
+                }
+                qMark.className = 'text-5xl sm:text-7xl font-bold text-rose-600 bg-rose-50 px-5 py-3 rounded-3xl border-2 border-rose-300 min-w-[90px]';
+
+                const encourage = ENCOURAGE_MESSAGES[randInt(0, ENCOURAGE_MESSAGES.length - 1)];
+                feedback.className = 'mb-6 p-4 rounded-2xl font-bold text-base sm:text-lg bg-rose-100 text-rose-800 border-2 border-rose-300 animate-shake';
+                feedback.innerHTML = `${encourage}<br><span class="text-slate-700 text-sm sm:text-base">Doğru cevap: <strong>${currentQuestion.a} ${currentQuestion.symbol} ${currentQuestion.b} = ${currentQuestion.answer}</strong></span>`;
+
+                if (currentPlayStyle === 'hearts') {
+                    hearts--;
+                    updateHeartsUI();
+                    if (hearts <= 0) {
+                        setTimeout(showGameOver, 1600);
+                        return;
+                    }
+                }
+                document.getElementById('nextBtnContainer').classList.remove('hidden');
+            }
+
+            feedback.classList.remove('hidden');
+        }
+
+        function showGameOver() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            document.getElementById('roundScore').textContent = roundScore;
+            document.getElementById('roundCorrect').textContent = roundCorrect;
+        }
+
+        /* =========================================================
+           7. ROZET SİSTEMİ
+           ========================================================= */
+        function checkNewBadges() {
+            BADGES_CONFIG.forEach(badge => {
+                if (!savedStats.unlockedBadges.includes(badge.id) && badge.condition(savedStats)) {
+                    savedStats.unlockedBadges.push(badge.id);
+                    saveStats();
+                    showBadgeToast(badge);
+                }
+            });
+        }
+
+        function showBadgeToast(badge) {
+            const toast = document.getElementById('badgeToast');
+            document.getElementById('toastIcon').textContent = badge.icon;
+            document.getElementById('toastTitle').textContent = badge.title;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function openBadgesModal() {
+            playClickSound();
+            const grid = document.getElementById('badgesGrid');
+            grid.innerHTML = '';
+
+            BADGES_CONFIG.forEach(badge => {
+                const isUnlocked = savedStats.unlockedBadges.includes(badge.id);
+                const card = document.createElement('div');
+                card.className = isUnlocked
+                    ? 'bg-gradient-to-br from-amber-50 to-yellow-100 border-2 border-amber-300 rounded-2xl p-4 text-center shadow-sm'
+                    : 'bg-slate-100 border-2 border-slate-200 rounded-2xl p-4 text-center opacity-60 grayscale';
+                card.innerHTML = `
+                    <div class="text-4xl mb-1">${isUnlocked ? badge.icon : '🔒'}</div>
+                    <div class="font-bold text-sm sm:text-base text-slate-800">${badge.title}</div>
+                    <div class="text-xs text-slate-600 mt-1">${badge.desc}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('badgesModal').classList.remove('hidden');
+        }
+
+        function closeBadgesModal() {
+            playClickSound();
+            document.getElementById('badgesModal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           8. KONFETİ EFEKTİ (Canvas)
+           ========================================================= */
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        let confettiParticles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function fireConfetti() {
+            const colors = ['#FF6B9E', '#8B5CF6', '#38BDF8', '#34D399', '#FBBF24', '#FB923C'];
+            for (let i = 0; i < 65; i++) {
+                confettiParticles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 14 - 3,
+                    size: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    gravity: 0.35,
+                    opacity: 1
+                });
+            }
+            if (!animationFrameId) updateConfetti();
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiParticles.forEach((p, idx) => {
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.vRot;
+                p.opacity -= 0.012;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, p.opacity);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.opacity <= 0 || p.y > canvas.height + 20) {
+                    confettiParticles.splice(idx, 1);
+                }
+            });
+
+            if (confettiParticles.length > 0) {
+                animationFrameId = requestAnimationFrame(updateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+    </script>
+</body>
+</html>
